@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Live Camera Stream for YOLOv5</title>
+</head>
+<body>
+  <h2>Live Stream (480x640, Resized to 640x640 for YOLOv5)</h2>
+  <video id="video" width="480" height="640" autoplay playsinline></video>
+  <script>
+    const video = document.getElementById('video');
+
+    // Ask for camera access
+    navigator.mediaDevices.getUserMedia({ video: { width: 480, height: 640 } })
+      .then(stream => {
+        video.srcObject = stream;
+      })
+      .catch(err => {
+        console.error("Camera access denied:", err);
+      });
+
+    // Capture and send a frame every 4 seconds
+    const canvas = document.createElement('canvas');
+    canvas.width = 640; // YOLOv5 typically uses 640x640
+    canvas.height = 640;
+
+    setInterval(() => {
+      const context = canvas.getContext('2d');
+
+      // Clear canvas with black background (padding for YOLOv5)
+      context.fillStyle = 'black';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Calculate scaling to fit 480x640 into 640x640 while maintaining aspect ratio
+      const scale = Math.min(canvas.width / 480, canvas.height / 640);
+      const scaledWidth = 480 * scale;
+      const scaledHeight = 640 * scale;
+
+      // Center the image on the canvas
+      const offsetX = (canvas.width - scaledWidth) / 2;
+      const offsetY = (canvas.height - scaledHeight) / 2;
+
+      // Draw the video frame onto the canvas with scaling and centering
+      context.drawImage(video, offsetX, offsetY, scaledWidth, scaledHeight);
+
+      // Convert canvas to JPEG blob with quality suitable for YOLOv5
+      canvas.toBlob(blob => {
+        const formData = new FormData();
+        formData.append('image', blob, 'frame.jpeg');
+
+        fetch('/upload', {
+          method: 'POST',
+          body: formData
+        }).catch(err => console.error("Upload error:", err));
+      }, 'image/jpeg', 0.9); // JPEG quality 0.9 for good balance
+    }, 4000); // every 4 seconds as requested
+  </script>
+</body>
+</html>

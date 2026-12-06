@@ -1,0 +1,9 @@
+# Dataset config for YOLOv5 (paths relative to the yolov5 folder)
+path: data
+train: train
+val: train
+test: test
+
+nc: 12
+# c0–c9 follow the State Farm Distracted Driver classes; c10 and c11 were added for this project.
+names: ['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11']

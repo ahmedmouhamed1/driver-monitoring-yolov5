@@ -1,0 +1,24 @@
+# Model weights and datasets are too large for git (see README)
+*.pt
+*.weights
+data/
+datasets/
+augmented_samples/
+yolov5_data/
+*.zip
+*.rar
+runs/
+
+# Secrets: Firebase service account keys, TLS keys, env files
+*firebase-adminsdk*.json
+firebase-service-account.json
+*.pem
+.env
+
+# Runtime folders
+to_test/
+location_test/
+__pycache__/
+env/
+.venv/
+node_modules/
